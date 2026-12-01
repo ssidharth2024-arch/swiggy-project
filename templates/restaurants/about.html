@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Project | Web Application Development 2 | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <!-- Hero Section -->
+  <div class="about-hero-section">
+    <div class="project-pill-label">B.Tech Semester Examination Project</div>
+    <h1 class="page-title">About the BiteBox Platform</h1>
+    <p class="about-lead">
+      A production-standard, end-to-end food delivery web application built with Python, Django, SQLite, custom CSS3, and Vanilla JavaScript. Engineered specifically to demonstrate and satisfy every module in the <strong>Web Application Development 2 (WAD 2)</strong> curriculum.
+    </p>
+  </div>
+
+  <!-- Academic Syllabus Mapping Grid -->
+  <div class="about-section">
+    <h2 class="about-section-heading">
+      <span class="highlight-bar"></span>
+      WAD 2 Syllabus Concepts Implemented in this Project
+    </h2>
+
+    <div class="syllabus-cards-grid">
+      <!-- Module 1: MVT Architecture -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">01</div>
+        <h3 class="syllabus-card-title">Django MVT Architecture</h3>
+        <p class="syllabus-card-desc">
+          Strict separation of concerns between Models (data schema in <code>models.py</code>), Views (business logic in <code>views.py</code>), and Templates (presentation in <code>templates/</code>) connected via clean URL dispatchers.
+        </p>
+        <ul class="syllabus-sublist">
+          <li>Modular apps: <code>restaurants</code>, <code>orders</code>, <code>accounts</code></li>
+          <li>Function-based views for transparent request/response flow</li>
+          <li>Dynamic URL patterns with typed converters (<code>&lt;slug:slug&gt;</code>, <code>&lt;int:item_id&gt;</code>)</li>
+        </ul>
+      </div>
+
+      <!-- Module 2: Django ORM & Database -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">02</div>
+        <h3 class="syllabus-card-title">Django ORM & Relational Models</h3>
+        <p class="syllabus-card-desc">
+          Robust relational database schema powered by SQLite and Django's object-relational mapping without writing raw SQL.
+        </p>
+        <ul class="syllabus-sublist">
+          <li><code>ForeignKey</code> relationships (FoodItem &rarr; Restaurant, OrderItem &rarr; Order)</li>
+          <li><code>OneToOneField</code> composition (User &rarr; UserProfile)</li>
+          <li>Complex <code>Q</code> lookups for multi-field search and <code>select_related</code> optimizations</li>
+        </ul>
+      </div>
+
+      <!-- Module 3: DTL & Templating -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">03</div>
+        <h3 class="syllabus-card-title">Django Template Language (DTL)</h3>
+        <p class="syllabus-card-desc">
+          Clean UI rendering using standard Django template inheritance and reusable component includes.
+        </p>
+        <ul class="syllabus-sublist">
+          <li>Template inheritance with <code>&#123;% extends 'base.html' %&#125;</code> and <code>&#123;% block content %&#125;</code></li>
+          <li>Modular component reuse (<code>&#123;% include 'components/navbar.html' %&#125;</code>)</li>
+          <li>DTL conditionals (<code>&#123;% if %&#125;</code>, <code>&#123;% empty %&#125;</code>), loops (<code>&#123;% for %&#125;</code>), and custom context processors</li>
+        </ul>
+      </div>
+
+      <!-- Module 4: OOP Concepts -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">04</div>
+        <h3 class="syllabus-card-title">Object-Oriented Programming (OOP)</h3>
+        <p class="syllabus-card-desc">
+          Practical application of core OOP principles across backend models and services.
+        </p>
+        <ul class="syllabus-sublist">
+          <li><strong>Abstraction:</strong> Abstract base model <code>TimeStampedModel</code></li>
+          <li><strong>Encapsulation:</strong> <code>Cart</code> class and <code>@property</code> decorators</li>
+          <li><strong>Polymorphism & Method Overriding:</strong> Custom <code>__str__()</code>, <code>save()</code>, and magic methods (<code>__iter__</code>, <code>__len__</code>)</li>
+          <li><strong>Static Methods:</strong> <code>@staticmethod generate_order_number()</code></li>
+        </ul>
+      </div>
+
+      <!-- Module 5: Forms & Sessions -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">05</div>
+        <h3 class="syllabus-card-title">Forms, Sessions & CSRF</h3>
+        <p class="syllabus-card-desc">
+          Secure data handling and state persistence across HTTP requests.
+        </p>
+        <ul class="syllabus-sublist">
+          <li>CSRF token security (<code>&#123;% csrf_token %&#125;</code>) on all POST requests</li>
+          <li>Session-backed shopping cart that persists across navigation</li>
+          <li>Server-side validation and Django <code>messages</code> notification framework</li>
+        </ul>
+      </div>
+
+      <!-- Module 6: Vanilla JS & CSS3 -->
+      <div class="syllabus-card">
+        <div class="syllabus-card-num">06</div>
+        <h3 class="syllabus-card-title">Vanilla JS & Custom CSS3</h3>
+        <p class="syllabus-card-desc">
+          Zero external frontend frameworks (No Bootstrap, No React, No jQuery). Clean hand-crafted CSS and JavaScript.
+        </p>
+        <ul class="syllabus-sublist">
+          <li>Array methods: <code>forEach()</code>, <code>filter()</code>, <code>map()</code></li>
+          <li>DOM Event listeners for real-time menu search and filter toggles</li>
+          <li>Asynchronous Fetch API for seamless Add-to-Cart without full page reloads</li>
+          <li>Responsive CSS Grid, Flexbox, and custom CSS variables</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Architecture Diagram Card -->
+  <div class="about-architecture-card">
+    <h3 class="arch-title">Project Structure & Request Pipeline</h3>
+    <div class="arch-flow">
+      <div class="arch-step">
+        <span class="step-num">1</span>
+        <strong>Client Browser</strong>
+        <span>HTML5 / CSS3 / Vanilla JS</span>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-step">
+        <span class="step-num">2</span>
+        <strong>Django Routing</strong>
+        <span>config/urls.py &rarr; app/urls.py</span>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-step">
+        <span class="step-num">3</span>
+        <strong>Function Views</strong>
+        <span>Business Logic & ORM Queries</span>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-step">
+        <span class="step-num">4</span>
+        <strong>SQLite DB</strong>
+        <span>Relational Models & Tables</span>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-step">
+        <span class="step-num">5</span>
+        <strong>DTL Engine</strong>
+        <span>Renders Dynamic HTML Response</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

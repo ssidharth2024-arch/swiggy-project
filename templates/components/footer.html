@@ -1,0 +1,68 @@
+<footer class="site-footer">
+  <div class="footer-top container">
+    <div class="footer-col brand-col">
+      <div class="footer-logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+        </div>
+        <span class="brand-name">Bite<span>Box</span></span>
+      </div>
+      <p class="footer-desc">
+        A full-featured food delivery web platform inspired by Swiggy, engineered for Web Application Development 2 (WAD 2) semester examination.
+      </p>
+      <div class="project-badge">
+        <span class="badge-dot"></span>
+        <span>B.Tech CSE / IT • WAD 2 Project</span>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4 class="footer-heading">Explore</h4>
+      <ul class="footer-links">
+        <li><a href="{% url 'restaurants:home' %}">Home</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}">All Restaurants</a></li>
+        <li><a href="{% url 'orders:cart_detail' %}">Shopping Cart</a></li>
+        <li><a href="{% url 'orders:order_history' %}">Track Orders</a></li>
+        <li><a href="{% url 'restaurants:about' %}">About Project</a></li>
+        <li><a href="{% url 'restaurants:contact' %}">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 class="footer-heading">Top Cuisines</h4>
+      <ul class="footer-links">
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=Biryani">Biryani Specialists</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=North+Indian">North Indian Curries</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=South+Indian">South Indian Delicacies</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=Italian+%26+Pizza">Italian Pizzas & Pastas</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=Chinese">Authentic Chinese</a></li>
+        <li><a href="{% url 'restaurants:restaurant_list' %}?cuisine=Desserts+%26+Bakery">Desserts & Shakes</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 class="footer-heading">Technology Stack</h4>
+      <ul class="tech-stack-list">
+        <li><span class="tech-tag">Python 3</span> Backend Architecture</li>
+        <li><span class="tech-tag">Django 6</span> MVT Framework</li>
+        <li><span class="tech-tag">Django ORM</span> Relational Models</li>
+        <li><span class="tech-tag">SQLite</span> Database Engine</li>
+        <li><span class="tech-tag">Vanilla JS</span> DOM & Async Fetch</li>
+        <li><span class="tech-tag">Custom CSS3</span> Responsive Grid/Flex</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom container">
+    <p>&copy; 2026 <strong>BiteBox</strong>. Academic Project for Web Application Development 2. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="{% url 'restaurants:about' %}">Syllabus Mapping</a>
+      <span>•</span>
+      <a href="{% url 'restaurants:contact' %}">Support & Inquiries</a>
+      <span>•</span>
+      <a href="{% url 'admin:index' %}" target="_blank">Django Admin</a>
+    </div>
+  </div>
+</footer>

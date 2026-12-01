@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ restaurant.name }} | Menu & Order Online | BiteBox{% endblock %}
+
+{% block content %}
+<!-- Restaurant Header Card -->
+<section class="restaurant-hero-section">
+  <div class="container">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumb-nav">
+      <a href="{% url 'restaurants:home' %}">Home</a>
+      <span class="breadcrumb-separator">/</span>
+      <a href="{% url 'restaurants:restaurant_list' %}">Restaurants</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">{{ restaurant.name }}</span>
+    </nav>
+
+    <div class="restaurant-hero-card">
+      <div class="restaurant-hero-banner">
+        <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" class="hero-cover-img">
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="restaurant-meta-content">
+        <div class="meta-main-info">
+          <div class="title-veg-row">
+            <h1 class="restaurant-heading">{{ restaurant.name }}</h1>
+            {% if restaurant.is_pure_veg %}
+              <span class="pure-veg-badge">🌱 Pure Veg</span>
+            {% endif %}
+          </div>
+          <p class="restaurant-cuisines-list">{{ restaurant.cuisine }}</p>
+          <p class="restaurant-address-text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ restaurant.address }}
+          </p>
+        </div>
+
+        <div class="meta-metrics-grid">
+          <!-- Rating Box -->
+          <div class="metric-box rating-box">
+            <div class="metric-top">
+              <span class="metric-star">★</span>
+              <span class="metric-val">{{ restaurant.rating }}</span>
+            </div>
+            <span class="metric-label">{{ restaurant.rating_count }}+ ratings</span>
+          </div>
+
+          <!-- Delivery Time Box -->
+          <div class="metric-box">
+            <div class="metric-top">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="metric-val">{{ restaurant.delivery_time }}</span>
+            </div>
+            <span class="metric-label">Delivery Time</span>
+          </div>
+
+          <!-- Cost Box -->
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-val">₹{{ restaurant.cost_for_two|floatformat:0 }}</span>
+            </div>
+            <span class="metric-label">Cost for two</span>
+          </div>
+
+          <!-- Min Order Box -->
+          <div class="metric-box">
+            <div class="metric-top">
+              <span class="metric-val">₹{{ restaurant.minimum_order|floatformat:0 }}</span>
+            </div>
+            <span class="metric-label">Min. Order</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Menu Content Section -->
+<section class="menu-section">
+  <div class="container menu-container-layout">
+    <!-- Menu Sidebar / Category Navigation -->
+    <aside class="menu-categories-sidebar">
+      <div class="sidebar-sticky-wrap">
+        <h3 class="sidebar-title">Menu Categories</h3>
+        <ul class="category-nav-list" id="categoryNavList">
+          {% for category_name, items in menu_by_category.items %}
+            <li>
+              <a href="#cat-{{ forloop.counter }}" class="cat-nav-link {% if forloop.first %}active{% endif %}">
+                <span>{{ category_name }}</span>
+                <span class="cat-count">({{ items|length }})</span>
+              </a>
+            </li>
+          {% endfor %}
+          {% if uncategorized_items %}
+            <li>
+              <a href="#cat-others" class="cat-nav-link">
+                <span>Other Specialties</span>
+                <span class="cat-count">({{ uncategorized_items|length }})</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <!-- Live In-Menu Search Input -->
+        <div class="menu-search-widget">
+          <input
+            type="text"
+            id="menuSearchInput"
+            placeholder="Search within this menu..."
+            class="form-control form-control-sm"
+          >
+        </div>
+      </div>
+    </aside>
+
+    <!-- Menu Items List -->
+    <div class="menu-items-main">
+      <!-- In-Menu Filter Row -->
+      <div class="menu-filter-bar">
+        <h2 class="menu-main-title">Menu ({{ total_items }} items)</h2>
+        <div class="menu-diet-toggle">
+          <label class="filter-switch">
+            <input type="checkbox" id="vegOnlyFilterToggle">
+            <span class="slider round"></span>
+          </label>
+          <span class="switch-label">Veg Only</span>
+        </div>
+      </div>
+
+      <!-- Categories with Food Items -->
+      {% for category_name, items in menu_by_category.items %}
+        <div class="menu-category-block" id="cat-{{ forloop.counter }}">
+          <div class="category-block-header">
+            <h3 class="category-name">{{ category_name }}</h3>
+            <span class="category-badge">{{ items|length }} items</span>
+          </div>
+
+          <div class="menu-items-grid">
+            {% for item in items %}
+              <div
+                class="menu-food-card js-menu-item"
+                data-name="{{ item.name|lower }}"
+                data-veg="{% if item.is_veg %}true{% else %}false{% endif %}"
+                data-id="{{ item.id }}"
+              >
+                <div class="item-text-info">
+                  <div class="item-diet-type">
+                    <span class="diet-box {% if item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}" title="{% if item.is_veg %}Vegetarian{% else %}Non-Vegetarian{% endif %}">
+                      <span class="diet-shape"></span>
+                    </span>
+                    {% if item.is_featured %}
+                      <span class="bestseller-badge">★ Bestseller</span>
+                    {% endif %}
+                  </div>
+
+                  <h4 class="item-name">{{ item.name }}</h4>
+                  <div class="item-pricing">
+                    <span class="item-price">₹{{ item.price|floatformat:0 }}</span>
+                    {% if item.rating %}
+                      <span class="item-rating-pill">★ {{ item.rating }}</span>
+                    {% endif %}
+                  </div>
+                  <p class="item-description">{{ item.description }}</p>
+                </div>
+
+                <div class="item-media-action">
+                  <div class="item-img-box">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+                  </div>
+                  <div class="item-add-container">
+                    <button
+                      type="button"
+                      class="btn-menu-add js-add-cart-btn"
+                      data-item-id="{{ item.id }}"
+                      data-item-name="{{ item.name }}"
+                      data-add-url="{% url 'orders:cart_add' item.id %}"
+                    >
+                      <span class="btn-text">ADD</span>
+                      <span class="btn-plus">+</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if uncategorized_items %}
+        <div class="menu-category-block" id="cat-others">
+          <div class="category-block-header">
+            <h3 class="category-name">Other Specialties</h3>
+            <span class="category-badge">{{ uncategorized_items|length }} items</span>
+          </div>
+
+          <div class="menu-items-grid">
+            {% for item in uncategorized_items %}
+              <div
+                class="menu-food-card js-menu-item"
+                data-name="{{ item.name|lower }}"
+                data-veg="{% if item.is_veg %}true{% else %}false{% endif %}"
+                data-id="{{ item.id }}"
+              >
+                <div class="item-text-info">
+                  <div class="item-diet-type">
+                    <span class="diet-box {% if item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}">
+                      <span class="diet-shape"></span>
+                    </span>
+                  </div>
+                  <h4 class="item-name">{{ item.name }}</h4>
+                  <div class="item-pricing">
+                    <span class="item-price">₹{{ item.price|floatformat:0 }}</span>
+                  </div>
+                  <p class="item-description">{{ item.description }}</p>
+                </div>
+
+                <div class="item-media-action">
+                  <div class="item-img-box">
+                    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+                  </div>
+                  <div class="item-add-container">
+                    <button
+                      type="button"
+                      class="btn-menu-add js-add-cart-btn"
+                      data-item-id="{{ item.id }}"
+                      data-item-name="{{ item.name }}"
+                      data-add-url="{% url 'orders:cart_add' item.id %}"
+                    >
+                      <span class="btn-text">ADD</span>
+                      <span class="btn-plus">+</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Floating Bottom Cart Bar (Appears when items are in cart) -->
+<div class="floating-cart-bar {% if cart_total_items > 0 %}active{% endif %}" id="floatingCartBar">
+  <div class="container floating-cart-inner">
+    <div class="cart-left-info">
+      <span class="floating-cart-count"><span id="floatingCartItemCount">{{ cart_total_items }}</span> Items</span>
+      <span class="cart-bar-divider">|</span>
+      <span class="floating-cart-subtotal">₹<span id="floatingCartSubtotal">{{ cart_subtotal|floatformat:0 }}</span></span>
+      <span class="cart-extra-note">Extra charges may apply</span>
+    </div>
+    <a href="{% url 'orders:cart_detail' %}" class="btn-floating-view-cart">
+      <span>View Cart</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account | BiteBox Food Delivery{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+  <div class="auth-card register-auth-card">
+    <div class="auth-card-header">
+      <div class="auth-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#fc8019">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Create BiteBox Account</h1>
+      <p class="auth-subtitle">Join us to order food, save delivery locations, and view past orders</p>
+    </div>
+
+    <form method="POST" action="{% url 'accounts:register' %}" class="auth-form">
+      {% csrf_token %}
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_first_name" class="form-label">First Name</label>
+          <input type="text" name="first_name" id="id_first_name" class="form-control" placeholder="e.g. Yash">
+        </div>
+        <div class="form-group">
+          <label for="id_last_name" class="form-label">Last Name</label>
+          <input type="text" name="last_name" id="id_last_name" class="form-control" placeholder="e.g. Malik">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_username" class="form-label">Username <span class="required">*</span></label>
+          <input type="text" name="username" id="id_username" class="form-control" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+          <label for="id_email" class="form-label">Email Address <span class="required">*</span></label>
+          <input type="email" name="email" id="id_email" class="form-control" placeholder="name@example.com" required>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_phone" class="form-label">Phone Number</label>
+          <input type="tel" name="phone" id="id_phone" class="form-control" placeholder="10-digit mobile number">
+        </div>
+        <div class="form-group">
+          <label for="id_city" class="form-label">City</label>
+          <input type="text" name="city" id="id_city" class="form-control" value="New Delhi">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="id_address" class="form-label">Default Delivery Address</label>
+        <textarea name="address" id="id_address" rows="2" class="form-control" placeholder="House / Flat No., Street, Area..."></textarea>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="id_password" class="form-label">Password <span class="required">*</span></label>
+          <input type="password" name="password" id="id_password" class="form-control" placeholder="Minimum 6 characters" required>
+        </div>
+        <div class="form-group">
+          <label for="id_confirm_password" class="form-label">Confirm Password <span class="required">*</span></label>
+          <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" placeholder="Re-enter password" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">
+        <span>Sign Up & Continue</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <div class="auth-card-footer">
+        <p>Already have an account? <a href="{% url 'accounts:login' %}" class="link-orange">Sign In</a></p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

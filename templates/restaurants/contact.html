@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | Customer Support | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <div class="contact-header">
+    <h1 class="page-title">Contact & Help Support</h1>
+    <p class="page-subtitle">Have questions or feedback about BiteBox? We are here to assist you.</p>
+  </div>
+
+  <div class="contact-grid">
+    <!-- Contact Info Cards -->
+    <div class="contact-info-col">
+      <div class="info-box-card">
+        <div class="info-icon">📍</div>
+        <div class="info-content">
+          <h4 class="info-heading">Headquarters</h4>
+          <p class="info-text">Department of Computer Science & Engineering<br>Delhi Technological Campus, New Delhi, India</p>
+        </div>
+      </div>
+
+      <div class="info-box-card">
+        <div class="info-icon">📞</div>
+        <div class="info-content">
+          <h4 class="info-heading">Customer Helpline</h4>
+          <p class="info-text">+91 98765 43210<br>Available: Mon - Sun (9:00 AM - 11:00 PM)</p>
+        </div>
+      </div>
+
+      <div class="info-box-card">
+        <div class="info-icon">✉️</div>
+        <div class="info-content">
+          <h4 class="info-heading">Email Support</h4>
+          <p class="info-text">support@bitebox-delivery.local<br>project-inquiries@bitebox.edu</p>
+        </div>
+      </div>
+
+      <div class="academic-note-box">
+        <h4>🎓 Project Demonstration Note</h4>
+        <p>This contact form creates an authentic <code>ContactMessage</code> record in the SQLite database and can be reviewed inside the Django Admin panel at <code>/admin/</code>.</p>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <div class="contact-form-col">
+      <div class="contact-form-card">
+        <h3 class="form-card-title">Send Us a Message</h3>
+        <p class="form-card-subtitle">Fill in the form below and our team will get back to you.</p>
+
+        <form method="POST" action="{% url 'restaurants:contact' %}" class="contact-form">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label for="id_name" class="form-label">Your Name <span class="required">*</span></label>
+            <input type="text" name="name" id="id_name" class="form-control" placeholder="e.g. Yash Malik" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="id_email" class="form-label">Email Address <span class="required">*</span></label>
+              <input type="email" name="email" id="id_email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label for="id_phone" class="form-label">Phone Number</label>
+              <input type="tel" name="phone" id="id_phone" class="form-control" placeholder="10-digit number">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="id_subject" class="form-label">Subject <span class="required">*</span></label>
+            <input type="text" name="subject" id="id_subject" class="form-control" placeholder="e.g. Feedback on food delivery or order query" required>
+          </div>
+
+          <div class="form-group">
+            <label for="id_message" class="form-label">Your Message <span class="required">*</span></label>
+            <textarea name="message" id="id_message" rows="5" class="form-control" placeholder="Write your message, review, or question here..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <span>Send Message</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

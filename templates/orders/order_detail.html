@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invoice #{{ order.order_number }} | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumb-nav">
+    <a href="{% url 'restaurants:home' %}">Home</a>
+    <span class="breadcrumb-separator">/</span>
+    <a href="{% url 'orders:order_history' %}">Past Orders</a>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">#{{ order.order_number }}</span>
+  </nav>
+
+  <div class="invoice-container">
+    <div class="invoice-header">
+      <div class="invoice-brand">
+        <h1 class="invoice-logo">Bite<span>Box</span></h1>
+        <p class="invoice-tax-meta">Food Delivery Receipt & Summary</p>
+      </div>
+      <div class="invoice-meta-right">
+        <h2 class="invoice-number">Order #{{ order.order_number }}</h2>
+        <p class="invoice-date">Placed: {{ order.created_at|date:"F d, Y • h:i A" }}</p>
+        <span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span>
+      </div>
+    </div>
+
+    <hr class="invoice-divider">
+
+    <div class="invoice-parties-grid">
+      <div class="party-col">
+        <h4 class="party-title">Delivered To:</h4>
+        <p class="party-name">{{ order.customer_name }}</p>
+        <p class="party-address">{{ order.delivery_address }}</p>
+        <p class="party-city">{{ order.city }}, PIN: {{ order.postal_code }}</p>
+        <p class="party-phone">Phone: {{ order.phone }}</p>
+      </div>
+
+      <div class="party-col">
+        <h4 class="party-title">Payment Information:</h4>
+        <p><strong>Mode:</strong> {{ order.get_payment_method_display }}</p>
+        <p><strong>Status:</strong> {{ order.get_payment_status_display }}</p>
+        {% if order.order_notes %}
+          <p><strong>Notes:</strong> {{ order.order_notes }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="invoice-table-wrap">
+      <table class="invoice-table">
+        <thead>
+          <tr>
+            <th>Item Details</th>
+            <th>Restaurant</th>
+            <th class="text-center">Qty</th>
+            <th class="text-right">Unit Price</th>
+            <th class="text-right">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>
+                <div class="table-item-cell">
+                  <span class="diet-mini-badge {% if item.food_item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}">
+                    <span class="diet-shape"></span>
+                  </span>
+                  <strong>{{ item.food_item.name }}</strong>
+                </div>
+              </td>
+              <td>{{ item.food_item.restaurant.name }}</td>
+              <td class="text-center">{{ item.quantity }}</td>
+              <td class="text-right">₹{{ item.price|floatformat:2 }}</td>
+              <td class="text-right"><strong>₹{{ item.total_price|floatformat:2 }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="text-right">Item Subtotal:</td>
+            <td class="text-right">₹{{ order.subtotal|floatformat:2 }}</td>
+          </tr>
+          <tr>
+            <td colspan="4" class="text-right">Delivery Charges:</td>
+            <td class="text-right">{% if order.delivery_fee == 0 %}FREE{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</td>
+          </tr>
+          <tr>
+            <td colspan="4" class="text-right">GST & Govt. Taxes (5%):</td>
+            <td class="text-right">₹{{ order.tax_amount|floatformat:2 }}</td>
+          </tr>
+          <tr class="invoice-grand-row">
+            <td colspan="4" class="text-right"><strong>Grand Total:</strong></td>
+            <td class="text-right"><strong>₹{{ order.total_amount|floatformat:2 }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="invoice-footer-actions">
+      <a href="{% url 'orders:order_history' %}" class="btn btn-outline">&larr; Back to Order History</a>
+      <button onclick="window.print()" class="btn btn-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Print Receipt</span>
+      </button>
+      <a href="{% url 'orders:order_confirmation' order.order_number %}" class="btn btn-primary">Track Live Status</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

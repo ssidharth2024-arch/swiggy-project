@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Restaurants & Menus | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <!-- Search and Header Banner -->
+  <div class="listing-header">
+    <div class="listing-title-wrap">
+      <h1 class="page-title">Restaurants in New Delhi</h1>
+      <p class="page-subtitle">Showing {{ total_count }} top dining places delivering fresh meals near you</p>
+    </div>
+
+    <!-- Listing Search Form -->
+    <form method="GET" action="{% url 'restaurants:restaurant_list' %}" class="listing-search-bar" id="restaurantFilterForm">
+      <div class="search-box">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search by restaurant name, cuisine, or food item..."
+          class="form-control"
+          id="listingSearchInput"
+        >
+        {% if query %}
+          <a href="{% url 'restaurants:restaurant_list' %}" class="clear-search-btn" title="Clear search">&times;</a>
+        {% endif %}
+      </div>
+
+      <!-- Cuisine Select (Hidden in mobile, or dropdown) -->
+      <div class="filter-controls">
+        <select name="sort" class="form-select filter-select" onchange="this.form.submit()">
+          <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Sort by: Rating (High to Low)</option>
+          <option value="delivery" {% if sort_by == 'delivery' %}selected{% endif %}>Sort by: Fastest Delivery</option>
+          <option value="cost_asc" {% if sort_by == 'cost_asc' %}selected{% endif %}>Cost: Low to High</option>
+          <option value="cost_desc" {% if sort_by == 'cost_desc' %}selected{% endif %}>Cost: High to Low</option>
+        </select>
+
+        <label class="veg-toggle-label {% if veg_only %}active{% endif %}">
+          <input
+            type="checkbox"
+            name="veg"
+            value="1"
+            {% if veg_only %}checked{% endif %}
+            onchange="this.form.submit()"
+          >
+          <span class="veg-circle"></span>
+          <span>Pure Veg</span>
+        </label>
+      </div>
+
+      <!-- Keep cuisine filter state if applied -->
+      {% if selected_cuisine %}
+        <input type="hidden" name="cuisine" value="{{ selected_cuisine }}">
+      {% endif %}
+    </form>
+  </div>
+
+  <!-- Cuisine Filter Pills Row -->
+  <div class="cuisine-filter-bar">
+    <a
+      href="{% url 'restaurants:restaurant_list' %}{% if query %}?q={{ query }}{% endif %}"
+      class="cuisine-chip {% if not selected_cuisine %}active{% endif %}"
+    >
+      All Cuisines
+    </a>
+    {% for cuisine in available_cuisines %}
+      <a
+        href="{% url 'restaurants:restaurant_list' %}?cuisine={{ cuisine|urlencode }}{% if query %}&q={{ query }}{% endif %}{% if veg_only %}&veg=1{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+        class="cuisine-chip {% if selected_cuisine == cuisine %}active{% endif %}"
+      >
+        {{ cuisine }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Active Filter Tags Display -->
+  {% if query or selected_cuisine or veg_only %}
+    <div class="active-filters-row">
+      <span class="active-filter-label">Active filters:</span>
+      {% if query %}
+        <span class="active-badge">
+          Keyword: "{{ query }}"
+          <a href="{% url 'restaurants:restaurant_list' %}?cuisine={{ selected_cuisine|urlencode }}&veg={% if veg_only %}1{% endif %}&sort={{ sort_by }}">&times;</a>
+        </span>
+      {% endif %}
+      {% if selected_cuisine %}
+        <span class="active-badge">
+          Cuisine: {{ selected_cuisine }}
+          <a href="{% url 'restaurants:restaurant_list' %}?q={{ query|urlencode }}&veg={% if veg_only %}1{% endif %}&sort={{ sort_by }}">&times;</a>
+        </span>
+      {% endif %}
+      {% if veg_only %}
+        <span class="active-badge">
+          Pure Veg Only
+          <a href="{% url 'restaurants:restaurant_list' %}?q={{ query|urlencode }}&cuisine={{ selected_cuisine|urlencode }}&sort={{ sort_by }}">&times;</a>
+        </span>
+      {% endif %}
+      <a href="{% url 'restaurants:restaurant_list' %}" class="btn-clear-all">Clear All</a>
+    </div>
+  {% endif %}
+
+  <!-- Restaurants Grid -->
+  {% if restaurants %}
+    <div class="restaurant-grid listing-grid">
+      {% for restaurant in restaurants %}
+        <div class="restaurant-card">
+          <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}" class="card-media-link">
+            <div class="card-image-box">
+              <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" loading="lazy">
+              {% if restaurant.is_pure_veg %}
+                <span class="veg-chip">🌱 Pure Veg</span>
+              {% endif %}
+              <div class="card-badges-overlay">
+                <span class="delivery-time-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {{ restaurant.delivery_time }}
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h2 class="restaurant-title">
+                <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}">{{ restaurant.name }}</a>
+              </h2>
+              <div class="rating-badge {% if restaurant.rating >= 4.0 %}rating-high{% else %}rating-med{% endif %}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>{{ restaurant.rating }}</span>
+              </div>
+            </div>
+
+            <div class="card-cuisine-row">
+              <span class="cuisine-text">{{ restaurant.cuisine }}</span>
+              <span class="bullet-dot">•</span>
+              <span class="cost-text">₹{{ restaurant.cost_for_two|floatformat:0 }} for two</span>
+            </div>
+
+            <p class="restaurant-location">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>{{ restaurant.address }}</span>
+            </p>
+
+            <div class="card-footer-row">
+              <div class="min-order-badge">
+                <span class="min-label">Min Order:</span>
+                <span class="min-val">₹{{ restaurant.minimum_order|floatformat:0 }}</span>
+              </div>
+              <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}" class="btn-menu-link">
+                <span>View Menu</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state-card">
+      <div class="empty-icon">🍽️</div>
+      <h3 class="empty-title">No restaurants found</h3>
+      <p class="empty-subtitle">
+        We couldn't find any restaurants matching your current search or filters. Try adjusting your query or resetting filters.
+      </p>
+      <a href="{% url 'restaurants:restaurant_list' %}" class="btn btn-primary">Reset All Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

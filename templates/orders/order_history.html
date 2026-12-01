@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders | Order Tracking | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <div class="page-header-row">
+    <div>
+      <h1 class="page-title">Past Orders</h1>
+      <p class="page-subtitle">Track and review all your past and live food deliveries</p>
+    </div>
+
+    <!-- Search / Lookup Order -->
+    <form method="GET" action="{% url 'orders:order_history' %}" class="order-search-form">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          name="search"
+          value="{{ search_query }}"
+          placeholder="Search by Order ID or Phone..."
+          class="form-control"
+        >
+        <button type="submit" class="btn btn-primary btn-sm">Find</button>
+      </div>
+      {% if search_query %}
+        <a href="{% url 'orders:order_history' %}" class="btn-clear-search">Show All</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if orders %}
+    <div class="orders-list">
+      {% for order in orders %}
+        <div class="order-card">
+          <div class="order-card-header">
+            <div class="order-id-group">
+              <span class="order-num-label">Order</span>
+              <span class="order-num-val">#{{ order.order_number }}</span>
+              <span class="order-date-text">{{ order.created_at|date:"M d, Y • h:i A" }}</span>
+            </div>
+            <div class="order-status-group">
+              <span class="badge {{ order.status_badge_class }}">
+                {{ order.get_status_display }}
+              </span>
+            </div>
+          </div>
+
+          <div class="order-card-body">
+            <div class="order-items-preview">
+              {% for item in order.items.all %}
+                <span class="item-pill">
+                  {{ item.quantity }}x {{ item.food_item.name }}
+                </span>
+              {% endfor %}
+            </div>
+
+            <div class="order-destination">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>{{ order.customer_name }} • {{ order.delivery_address }}, {{ order.city }}</span>
+            </div>
+          </div>
+
+          <div class="order-card-footer">
+            <div class="order-financials">
+              <span class="order-total-label">Total Amount:</span>
+              <span class="order-total-val">₹{{ order.total_amount|floatformat:2 }}</span>
+              <span class="order-pay-tag">({{ order.get_payment_method_display }})</span>
+            </div>
+
+            <div class="order-card-actions">
+              <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline btn-sm">
+                View Receipt
+              </a>
+              <a href="{% url 'orders:order_confirmation' order.order_number %}" class="btn btn-primary btn-sm">
+                Track Live Status
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state-card">
+      <div class="empty-icon">📦</div>
+      <h3 class="empty-title">No orders found</h3>
+      {% if search_query %}
+        <p class="empty-subtitle">No orders match the search query "<strong>{{ search_query }}</strong>". Check the order number or phone.</p>
+        <a href="{% url 'orders:order_history' %}" class="btn btn-outline">Clear Search</a>
+      {% else %}
+        <p class="empty-subtitle">You have not placed any orders yet. Delicious hot food is just a few clicks away!</p>
+        <a href="{% url 'restaurants:restaurant_list' %}" class="btn btn-primary">Order Food Now</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

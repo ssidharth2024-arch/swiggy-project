@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed #{{ order.order_number }} | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <div class="confirmation-wrapper">
+    <!-- Success Header -->
+    <div class="confirmation-success-hero">
+      <div class="success-check-circle">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h1 class="success-heading">Order Placed Successfully!</h1>
+      <p class="success-subheading">
+        Thank you, <strong>{{ order.customer_name }}</strong>! Your order has been dispatched to the restaurant kitchen.
+      </p>
+      <div class="order-id-pill">
+        <span>Order ID:</span>
+        <strong>#{{ order.order_number }}</strong>
+      </div>
+    </div>
+
+    <!-- Live Status Stepper -->
+    <div class="status-tracker-card">
+      <h3 class="tracker-title">Estimated Delivery: 30 - 40 Mins</h3>
+      <div class="stepper-horizontal">
+        <div class="step-item step-completed">
+          <div class="step-node">✓</div>
+          <div class="step-text">
+            <strong>Order Placed</strong>
+            <span>{{ order.created_at|date:"h:i A" }}</span>
+          </div>
+        </div>
+
+        <div class="step-line active"></div>
+
+        <div class="step-item step-active">
+          <div class="step-node">🔥</div>
+          <div class="step-text">
+            <strong>Kitchen Preparing</strong>
+            <span>Food is being cooked</span>
+          </div>
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step-item step-pending">
+          <div class="step-node">🛵</div>
+          <div class="step-text">
+            <strong>Out for Delivery</strong>
+            <span>Rider will pick up</span>
+          </div>
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step-item step-pending">
+          <div class="step-node">📍</div>
+          <div class="step-text">
+            <strong>Delivered</strong>
+            <span>At your doorstep</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Details Grid -->
+    <div class="order-summary-grid">
+      <!-- Left: Items Ordered -->
+      <div class="order-info-card">
+        <h3 class="info-card-title">Dishes in this Order</h3>
+        <div class="order-items-listing">
+          {% for item in items %}
+            <div class="order-item-line">
+              <div class="item-line-left">
+                <span class="diet-mini-badge {% if item.food_item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}">
+                  <span class="diet-shape"></span>
+                </span>
+                <span class="item-line-name"><strong>{{ item.quantity }}x</strong> {{ item.food_item.name }}</span>
+              </div>
+              <span class="item-line-price">₹{{ item.total_price|floatformat:0 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="order-totals-breakdown">
+          <div class="bill-row">
+            <span>Item Subtotal:</span>
+            <span>₹{{ order.subtotal|floatformat:2 }}</span>
+          </div>
+          <div class="bill-row">
+            <span>Delivery Fee:</span>
+            <span>{% if order.delivery_fee == 0 %}FREE{% else %}₹{{ order.delivery_fee|floatformat:2 }}{% endif %}</span>
+          </div>
+          <div class="bill-row">
+            <span>Taxes & GST (5%):</span>
+            <span>₹{{ order.tax_amount|floatformat:2 }}</span>
+          </div>
+          <div class="bill-divider"></div>
+          <div class="bill-row bill-grand-total">
+            <span>Total Paid:</span>
+            <span class="total-val">₹{{ order.total_amount|floatformat:2 }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Delivery Address & Payment Info -->
+      <div class="order-info-card">
+        <h3 class="info-card-title">Delivery & Payment Details</h3>
+
+        <div class="meta-section">
+          <h4 class="meta-subtitle">Delivery Address</h4>
+          <p class="meta-text"><strong>{{ order.customer_name }}</strong></p>
+          <p class="meta-text">{{ order.delivery_address }}</p>
+          <p class="meta-text">{{ order.city }}, PIN: {{ order.postal_code }}</p>
+          <p class="meta-text">Phone: {{ order.phone }}</p>
+          {% if order.order_notes %}
+            <p class="meta-notes"><em>Instructions: "{{ order.order_notes }}"</em></p>
+          {% endif %}
+        </div>
+
+        <hr class="card-divider">
+
+        <div class="meta-section">
+          <h4 class="meta-subtitle">Payment Method</h4>
+          <p class="meta-text">
+            <strong>{{ order.get_payment_method_display }}</strong>
+            <span class="badge {% if order.payment_status == 'PAID' %}badge-success{% else %}badge-warning{% endif %}">
+              {{ order.get_payment_status_display }}
+            </span>
+          </p>
+        </div>
+
+        <hr class="card-divider">
+
+        <div class="meta-section">
+          <h4 class="meta-subtitle">Status</h4>
+          <span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span>
+        </div>
+
+        <div class="confirmation-actions">
+          <a href="{% url 'orders:order_history' %}" class="btn btn-outline btn-block">
+            View All My Orders
+          </a>
+          <a href="{% url 'restaurants:home' %}" class="btn btn-primary btn-block">
+            Order More Food
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

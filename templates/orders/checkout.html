@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Fast & Secure Order Placement | BiteBox{% endblock %}
+
+{% block content %}
+<div class="page-container container">
+  <!-- Breadcrumbs -->
+  <nav class="breadcrumb-nav">
+    <a href="{% url 'restaurants:home' %}">Home</a>
+    <span class="breadcrumb-separator">/</span>
+    <a href="{% url 'orders:cart_detail' %}">Cart</a>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">Checkout</span>
+  </nav>
+
+  <div class="checkout-page-header">
+    <h1 class="page-title">Secure Checkout</h1>
+    <p class="page-subtitle">Provide your delivery location and confirm your order</p>
+  </div>
+
+  <div class="checkout-layout-grid">
+    <!-- Left Column: Delivery Details & Payment Method Form -->
+    <div class="checkout-form-column">
+      <form method="POST" action="{% url 'orders:checkout' %}" class="checkout-form" id="checkoutForm">
+        {% csrf_token %}
+
+        <!-- Step 1: Customer & Delivery Details -->
+        <div class="checkout-section-card">
+          <div class="section-card-header">
+            <div class="step-badge">1</div>
+            <div>
+              <h3 class="section-card-title">Delivery Address</h3>
+              <p class="section-card-subtitle">Where should our delivery partner bring your food?</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group col-12">
+              <label for="customer_name" class="form-label">Full Name <span class="required">*</span></label>
+              <input
+                type="text"
+                name="customer_name"
+                id="customer_name"
+                class="form-control"
+                placeholder="e.g. Rahul Sharma"
+                value="{{ initial_data.customer_name|default:'' }}"
+                required
+              >
+            </div>
+
+            <div class="form-group col-6">
+              <label for="phone" class="form-label">Mobile Number <span class="required">*</span></label>
+              <input
+                type="tel"
+                name="phone"
+                id="phone"
+                class="form-control"
+                placeholder="10-digit mobile number"
+                pattern="[0-9]{10}"
+                value="{{ initial_data.phone|default:'' }}"
+                required
+              >
+              <small class="form-hint">Used by delivery partner to contact you</small>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="city" class="form-label">City <span class="required">*</span></label>
+              <input
+                type="text"
+                name="city"
+                id="city"
+                class="form-control"
+                placeholder="e.g. New Delhi"
+                value="{{ initial_data.city|default:'New Delhi' }}"
+                required
+              >
+            </div>
+
+            <div class="form-group col-12">
+              <label for="delivery_address" class="form-label">Complete Street Address / Flat No. <span class="required">*</span></label>
+              <textarea
+                name="delivery_address"
+                id="delivery_address"
+                rows="3"
+                class="form-control"
+                placeholder="House / Flat No., Building Name, Street / Locality, Landmark..."
+                required
+              >{{ initial_data.delivery_address|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="postal_code" class="form-label">PIN Code <span class="required">*</span></label>
+              <input
+                type="text"
+                name="postal_code"
+                id="postal_code"
+                class="form-control"
+                placeholder="e.g. 110001"
+                value="{{ initial_data.postal_code|default:'110001' }}"
+                required
+              >
+            </div>
+
+            <div class="form-group col-6">
+              <label for="order_notes" class="form-label">Delivery Instructions (Optional)</label>
+              <input
+                type="text"
+                name="order_notes"
+                id="order_notes"
+                class="form-control"
+                placeholder="e.g. Leave with security / Ring bell twice"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Payment Method (Demonstration Project) -->
+        <div class="checkout-section-card">
+          <div class="section-card-header">
+            <div class="step-badge">2</div>
+            <div>
+              <h3 class="section-card-title">Select Payment Mode</h3>
+              <p class="section-card-subtitle">Academic demonstration project (No real money deducted)</p>
+            </div>
+          </div>
+
+          <div class="payment-options-list">
+            <label class="payment-option-card">
+              <input type="radio" name="payment_method" value="COD" checked>
+              <div class="option-indicator"></div>
+              <div class="option-details">
+                <div class="option-title-row">
+                  <span class="option-name">Cash on Delivery (COD)</span>
+                  <span class="option-tag">Recommended</span>
+                </div>
+                <p class="option-desc">Pay cash or scan QR code when your food arrives at your door.</p>
+              </div>
+            </label>
+
+            <label class="payment-option-card">
+              <input type="radio" name="payment_method" value="UPI">
+              <div class="option-indicator"></div>
+              <div class="option-details">
+                <div class="option-title-row">
+                  <span class="option-name">UPI / QR (Demonstration)</span>
+                  <span class="option-tag">Instant Confirm</span>
+                </div>
+                <p class="option-desc">Simulate instant approval via Google Pay, PhonePe, or Paytm.</p>
+              </div>
+            </label>
+
+            <label class="payment-option-card">
+              <input type="radio" name="payment_method" value="CARD">
+              <div class="option-indicator"></div>
+              <div class="option-details">
+                <div class="option-title-row">
+                  <span class="option-name">Credit / Debit Card (Mock)</span>
+                </div>
+                <p class="option-desc">Simulated Visa / MasterCard / RuPay checkout for testing.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Place Order Button (Mobile and Desktop) -->
+        <div class="checkout-submit-bar">
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="placeOrderBtn">
+            <span>Confirm & Place Order (₹{{ total|floatformat:0 }})</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <p class="submit-disclaimer">By placing your order, you agree to the BiteBox terms of service.</p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Column: Order Summary Sidebar -->
+    <div class="checkout-summary-column">
+      <div class="order-summary-card">
+        <div class="summary-card-header">
+          <h3 class="summary-title">Order Summary</h3>
+          <span class="summary-items-count">{{ cart_total_items }} item{% if cart_total_items > 1 %}s{% endif %}</span>
+        </div>
+
+        <!-- Items Mini List -->
+        <div class="summary-items-list">
+          {% for item in cart %}
+            <div class="summary-item-row">
+              <div class="summary-item-left">
+                <div class="diet-mini-badge {% if item.food_item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}">
+                  <span class="diet-shape"></span>
+                </div>
+                <div class="summary-name-qty">
+                  <span class="summary-item-name">{{ item.food_item.name }}</span>
+                  <span class="summary-item-qty">Qty: {{ item.quantity }}</span>
+                </div>
+              </div>
+              <span class="summary-item-price">₹{{ item.total_price|floatformat:0 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="summary-bill-details">
+          <div class="bill-row">
+            <span class="bill-label">Item Total</span>
+            <span class="bill-val">₹{{ subtotal|floatformat:2 }}</span>
+          </div>
+
+          <div class="bill-row">
+            <span class="bill-label">Delivery Fee</span>
+            <span class="bill-val {% if delivery_fee == 0 %}text-success{% endif %}">
+              {% if delivery_fee == 0 %}
+                FREE
+              {% else %}
+                ₹{{ delivery_fee|floatformat:2 }}
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="bill-row">
+            <span class="bill-label">Taxes & GST (5%)</span>
+            <span class="bill-val">₹{{ tax|floatformat:2 }}</span>
+          </div>
+
+          <div class="bill-divider"></div>
+
+          <div class="bill-row bill-grand-total">
+            <span class="total-label">Total Amount</span>
+            <span class="total-val">₹{{ total|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        <div class="guarantee-box">
+          <div class="guarantee-icon">🛡️</div>
+          <div class="guarantee-text">
+            <strong>100% Assurance</strong>
+            <span>Freshly packed and hygienic handling guaranteed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

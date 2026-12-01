@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}BiteBox | Order Food Online from Top Restaurants{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container hero-container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span>Lightning-Fast Food Delivery in Your City</span>
+      </div>
+      <h1 class="hero-title">Order Food Online</h1>
+      <p class="hero-subtitle">
+        Craving something delicious? Discover top restaurants, hot biryanis, cheesy pizzas, and sizzling street foods delivered hot to your doorstep.
+      </p>
+
+      <!-- Search Bar -->
+      <form action="{% url 'restaurants:restaurant_list' %}" method="GET" class="hero-search-form" id="homeSearchForm">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            name="q"
+            id="homeSearchInput"
+            class="search-input"
+            placeholder="Search for restaurants, cuisines, or delicious dishes (e.g., Biryani, Pizza)..."
+            autocomplete="off"
+            required
+          >
+          <button type="submit" class="btn btn-primary search-submit-btn">
+            <span>Find Food</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Cuisines Pills -->
+      <div class="quick-tags">
+        <span class="quick-label">Popular Searches:</span>
+        <a href="{% url 'restaurants:restaurant_list' %}?q=Biryani" class="quick-pill">Biryani</a>
+        <a href="{% url 'restaurants:restaurant_list' %}?q=Pizza" class="quick-pill">Pizza</a>
+        <a href="{% url 'restaurants:restaurant_list' %}?q=Burger" class="quick-pill">Burger</a>
+        <a href="{% url 'restaurants:restaurant_list' %}?q=Paneer" class="quick-pill">Paneer Butter Masala</a>
+        <a href="{% url 'restaurants:restaurant_list' %}?veg=1" class="quick-pill veg-pill">🌱 Pure Veg</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <img
+          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+          alt="Delicious Food Spread"
+          class="hero-img main-img"
+        >
+        <div class="floating-promo-card promo-1">
+          <div class="promo-icon">⚡</div>
+          <div class="promo-text">
+            <strong>30 Mins Delivery</strong>
+            <span>Guaranteed fresh & hot</span>
+          </div>
+        </div>
+        <div class="floating-promo-card promo-2">
+          <div class="promo-icon">★ 4.8</div>
+          <div class="promo-text">
+            <strong>5,000+ Reviews</strong>
+            <span>Top quality food</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Food Categories -->
+<section class="section categories-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">What's on your mind?</h2>
+        <p class="section-subtitle">Explore dishes from popular food categories</p>
+      </div>
+      <a href="{% url 'restaurants:restaurant_list' %}" class="view-all-link">
+        <span>View all restaurants</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="category-grid">
+      {% for category in categories %}
+        <a href="{% url 'restaurants:restaurant_list' %}?q={{ category.name|urlencode }}" class="category-card">
+          <div class="category-img-wrapper">
+            <img src="{{ category.image }}" alt="{{ category.name }}" loading="lazy">
+          </div>
+          <span class="category-title">{{ category.name }}</span>
+        </a>
+      {% empty %}
+        <p class="text-muted">Categories loading...</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Popular Restaurants -->
+<section class="section popular-restaurants-section bg-light">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Top Restaurant Chains in New Delhi</h2>
+        <p class="section-subtitle">Handpicked dining spots with exceptional ratings and prompt delivery</p>
+      </div>
+      <a href="{% url 'restaurants:restaurant_list' %}" class="view-all-link">
+        <span>See all ({{ popular_restaurants|length }}+)</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="restaurant-grid">
+      {% for restaurant in popular_restaurants %}
+        <div class="restaurant-card">
+          <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}" class="card-media-link">
+            <div class="card-image-box">
+              <img src="{{ restaurant.image }}" alt="{{ restaurant.name }}" loading="lazy">
+              {% if restaurant.is_pure_veg %}
+                <span class="veg-chip">🌱 Pure Veg</span>
+              {% endif %}
+              <div class="card-badges-overlay">
+                <span class="delivery-time-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  {{ restaurant.delivery_time }}
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3 class="restaurant-title">
+                <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}">{{ restaurant.name }}</a>
+              </h3>
+              <div class="rating-badge {% if restaurant.rating >= 4.0 %}rating-high{% else %}rating-med{% endif %}">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>{{ restaurant.rating }}</span>
+              </div>
+            </div>
+
+            <div class="card-cuisine-row">
+              <span class="cuisine-text">{{ restaurant.cuisine }}</span>
+              <span class="bullet-dot">•</span>
+              <span class="cost-text">₹{{ restaurant.cost_for_two|floatformat:0 }} for two</span>
+            </div>
+
+            <p class="restaurant-location">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>{{ restaurant.address }}</span>
+            </p>
+
+            <div class="card-footer-row">
+              <span class="min-order-note">Min order ₹{{ restaurant.minimum_order|floatformat:0 }}</span>
+              <a href="{% url 'restaurants:restaurant_detail' slug=restaurant.slug %}" class="btn-menu-link">
+                View Menu &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted">No restaurants available right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Food Items -->
+<section class="section featured-dishes-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Trending Dishes This Week</h2>
+        <p class="section-subtitle">Most loved selections from our culinary partners</p>
+      </div>
+    </div>
+
+    <div class="food-grid">
+      {% for item in featured_items %}
+        <div class="food-item-card" data-item-id="{{ item.id }}">
+          <div class="food-img-container">
+            <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+            <div class="dietary-marker {% if item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}" title="{% if item.is_veg %}Vegetarian{% else %}Non-Vegetarian{% endif %}">
+              <span class="diet-shape"></span>
+            </div>
+          </div>
+
+          <div class="food-details">
+            <div class="food-restaurant-ref">
+              <a href="{% url 'restaurants:restaurant_detail' slug=item.restaurant.slug %}">{{ item.restaurant.name }}</a>
+            </div>
+            <h4 class="food-name">{{ item.name }}</h4>
+            <p class="food-desc">{{ item.description|truncatewords:12 }}</p>
+
+            <div class="food-footer">
+              <div class="food-price-wrap">
+                <span class="food-price">₹{{ item.price|floatformat:0 }}</span>
+                {% if item.rating %}
+                  <span class="food-rating-pill">★ {{ item.rating }}</span>
+                {% endif %}
+              </div>
+
+              <div class="food-action-wrap">
+                <button
+                  type="button"
+                  class="btn-add-cart js-add-cart-btn"
+                  data-item-id="{{ item.id }}"
+                  data-item-name="{{ item.name }}"
+                  data-add-url="{% url 'orders:cart_add' item.id %}"
+                >
+                  <span class="btn-text">ADD</span>
+                  <span class="btn-plus">+</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Service Highlights (Why Choose Us) -->
+<section class="section features-banner bg-white">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 class="feature-title">Superfast Delivery</h3>
+        <p class="feature-text">Experience hot, freshly cooked meals delivered to your doorstep in 30 minutes or less.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 class="feature-title">Verified Kitchens</h3>
+        <p class="feature-text">Strict hygiene and safety checks conducted at all partner restaurants to ensure premium food safety.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8l-8 8"/><path d="M8 8l8 8"/></svg>
+        </div>
+        <h3 class="feature-title">No Minimum Order</h3>
+        <p class="feature-text">Order for yourself or your whole group with no minimum order price restriction on deliveries.</p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 1 0 12 2z"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="feature-title">Live Order Status</h3>
+        <p class="feature-text">Follow your food from kitchen preparation to delivery partner arrival with our simulated status stepper.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
